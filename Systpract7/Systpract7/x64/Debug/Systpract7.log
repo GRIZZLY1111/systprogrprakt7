@@ -1,2 +1,4 @@
 ﻿  Systpract7.cpp
-  Systpract7.vcxproj -> C:\Users\st310-08\Desktop\Солихов\Systpract7\Systpract7\x64\Debug\Systpract7.exe
+C:\Users\admin\OneDrive\Рабочий стол\Системное программирование\systprogrprakt7-main\Systpract7\Systpract7\Systpract7.cpp(28,29): warning C4244: аргумент: преобразование "ULONGLONG" в "unsigned int", возможна потеря данных
+C:\Users\admin\OneDrive\Рабочий стол\Системное программирование\systprogrprakt7-main\Systpract7\Systpract7\Systpract7.cpp(268,9): warning C4101: arr: неиспользованная локальная переменная
+  Systpract7.vcxproj -> C:\Users\admin\OneDrive\Рабочий стол\Системное программирование\systprogrprakt7-main\Systpract7\x64\Debug\Systpract7.exe

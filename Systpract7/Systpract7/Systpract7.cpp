@@ -14,6 +14,7 @@ struct Node {
 struct Havka {
     int x;
     int y;
+    Havka(int x, int y) : x(x), y(y){}
 };
 class Snake {
 public:
@@ -21,64 +22,148 @@ public:
     Node* tail;
     char sim;
     int arr[10][10];
-    bool eda;
     Havka* havka;
 
     Snake() {
+        srand(GetTickCount64());
         head = new Node(5, 5);
         Node* two = new Node(6, 5);
         tail = new Node(7, 5);
         head->next = two;
         two->next = tail;
         sim = 'w';
-        eda = false;
+        havka = nullptr;
+        spawnFood();
     }
 
-    void Poest() {
+    void spawnFood() {
+        
+        int fx, fy;
+        bool valid;
+        do {
+            valid = true;
+            fx = rand() % 8 + 1;
+            fy = rand() % 8 + 1;
+
+            Node* cur = head;
+            while (cur) {
+                if (cur->x == fx && cur->y == fy) {
+                    valid = false;
+                    break;
+                }
+                cur = cur->next;
+            }
+        } while (!valid);
+        if (havka == nullptr) {
+            havka = new Havka(fx,fy);
+        }
+        havka->x = fx;
+        havka->y = fy;
     }
 
     void dvizjenie() {
         if (_kbhit()) {
             char simvol = _getch();
-            if (simvol == 'w' || simvol == 'W') {
-                dvizjenie_up();
+            if (simvol == 'w' && sim != 's') {
                 sim = simvol;
-                return;
             }
-            else if (simvol == 's' || simvol == 'S') {
-                dvizjenie_down();
+            else if (simvol == 's' && sim!='w') {
                 sim = simvol;
-                return;
             }
-            else if (simvol == 'a' || simvol == 'A') {
-                dvizjenie_left();
+            else if (simvol == 'a' && sim != 'd') {
                 sim = simvol;
-                return;
             }
-            else if (simvol == 'd' || simvol=='D') {
-                dvizjenie_right();
+            else if (simvol == 'd' && sim != 'a') {
                 sim = simvol;
-                return;
             }
         }
-        else {
-            if (sim == 'w' || sim == 'W') {
-                dvizjenie_up();
+        if (sim == 'w' || sim == 'W') {
+            dvizjenie_up();
+        }
+        else if (sim == 's' || sim == 'S') {
+            dvizjenie_down();
+        }
+        else if (sim == 'a' || sim == 'A') {
+            dvizjenie_left();
+        }
+        else if (sim == 'd' || sim == 'D') {
+            dvizjenie_right();
+        }
+    }
+
+    void print() {
+        if (havka != nullptr) {
+            arr[havka->x][havka->y] = 5;
+        }
+        Node* newn = head;
+        if (newn->x >= 0 && newn->x < 10 && newn->y >= 0 && newn->y < 10) {
+            arr[newn->x][newn->y] = 9;
+        }
+        newn = newn->next;
+        while (newn != nullptr) {
+            if (newn->x >= 0 && newn->x < 10 && newn->y >= 0 && newn->y < 10) {
+                arr[newn->x][newn->y] = 8;
+                if (newn->next == nullptr) {
+                    arr[newn->x][newn->y] = 7;
+                }
             }
-            else if (sim == 's' || sim == 'S') {
-                dvizjenie_down();
+            newn = newn->next;
+        }
+        for (int i = 0; i < 10; i++) {
+            for (int j = 0; j < 10; j++) {
+                if (arr[i][j] == 0) {
+                    std::cout << "  ";
+                }
+                else {
+                    std::cout << arr[i][j] << " ";
+                }
             }
-            else if (sim == 'a' || sim == 'A') {
-                dvizjenie_left();
+            std::cout << std::endl;
+        }
+    }
+
+    void moveSnake(int newHeadX, int newHeadY) {
+        if (newHeadX <= 0 || newHeadX >= 9 || newHeadY <= 0 || newHeadY >= 9) {
+            t = false;
+            return;
+        }
+        bool shaval = false;
+        if (havka && newHeadX == havka->x && newHeadY == havka->y) {
+            shaval = true;
+            delete havka;
+            havka = nullptr;
+            spawnFood();
+        }
+        int prevX = head->x, prevY = head->y;
+        head->x = newHeadX;
+        head->y = newHeadY;
+        Node* cur = head->next;
+        while (cur!=nullptr) {
+            int tempX = cur->x;
+            int tempY = cur->y;
+            cur->x = prevX;
+            cur->y = prevY;
+            prevX = tempX;
+            prevY = tempY;
+            cur = cur->next;
+        }
+        Node* newn = head->next;
+        while (newn != nullptr) {
+            if (newHeadX == newn->x && newHeadY == newn->y) {
+                t = false;
+                return;
             }
-            else if (sim == 'd' || sim == 'D') {
-                dvizjenie_right();
-            }
+            newn=newn->next;
+        }
+        if (shaval) {
+            Node* newTail = new Node(prevX, prevY);
+            tail->next = newTail;
+            tail = newTail;
         }
     }
 
     void dvizjenie_right() {
-        Sleep(1000);
+        Sleep(500);
         Node* newn = head;
         system("cls");
         for (int i = 0; i < 10; i++) {
@@ -91,37 +176,12 @@ public:
                 }
             }
         }
-        bool f = true;
-        while (newn != nullptr) {
-            newn->y = newn->y + 1;
-            if (arr[newn->x][newn->y] == 1) {
-                f = false;
-            }
-            else {
-                arr[newn->x][newn->y] = 9;
-            }
-            newn = newn->next;
-        }
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; j < 10; j++) {
-                if (arr[i][j] == 0) {
-                    std::cout << ' ' << " ";
-                }
-                else
-                    std::cout << arr[i][j] << " ";
-
-            }
-            std::cout << std::endl;
-        }
-        if (f == false) {
-            std::cout << "Вы проиграли!";
-            t = false;
-        }
-        return;
+        moveSnake(head->x, head->y + 1);
+        print();
     }
 
     void dvizjenie_left() {
-        Sleep(1000);
+        Sleep(500);
         Node* newn = head;
         system("cls");
         for (int i = 0; i < 10; i++) {
@@ -134,37 +194,12 @@ public:
                 }
             }
         }
-        bool f = true;
-        while (newn != nullptr) {
-            newn->y = newn->y - 1;
-            if (arr[newn->x][newn->y] == 2) {
-                f = false;
-            }
-            else {
-                arr[newn->x][newn->y] = 9;
-            }
-            newn = newn->next;
-        }
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; j < 10; j++) {
-                if (arr[i][j] == 0) {
-                    std::cout << ' ' << " ";
-                }
-                else
-                    std::cout << arr[i][j] << " ";
-               
-            }
-            std::cout << std::endl;
-        }
-        if (f == false) {
-            std::cout << "Вы проиграли!";
-            t = false;
-        }
-        return;
+        moveSnake(head->x, head->y - 1);
+        print();
     }
 
     void dvizjenie_up() {
-        Sleep(1000);
+        Sleep(500);
         Node* newn = head;
         system("cls");
         for (int i = 0; i < 10; i++) {
@@ -177,37 +212,12 @@ public:
                 }
             }
         }
-        bool f = true;
-        while (newn != nullptr) {
-            newn->x = newn->x - 1;
-            if (arr[newn->x][newn->y] == 3) {
-                f = false;
-            }
-            else {
-                arr[newn->x][newn->y] = 9;
-            }
-            newn = newn->next;
-        }
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; j < 10; j++) {
-                if (arr[i][j] == 0) {
-                    std::cout << ' ' << " ";
-                }
-                else
-                    std::cout << arr[i][j] << " ";
-
-            }
-            std::cout << std::endl;
-        }
-        if (f == false) {
-            std::cout << "Вы проиграли!";
-            t = false;
-        }
-        return;
+        moveSnake(head->x - 1, head->y);
+        print();
     }
 
     void dvizjenie_down() {
-        Sleep(1000);
+        Sleep(500);
         Node* newn = head;
         system("cls");
         for (int i = 0; i < 10; i++) {
@@ -220,33 +230,8 @@ public:
                 }
             }
         }
-        bool f = true;
-        while (newn != nullptr) {
-            newn->x = newn->x + 1;
-            if (arr[newn->x][newn->y] == 4) {
-                f = false;
-            }
-            else {
-                arr[newn->x][newn->y] = 9;
-            }
-            newn = newn->next;
-        }
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; j < 10; j++) {
-                if (arr[i][j] == 0) {
-                    std::cout << ' ' << " ";
-                }
-                else
-                    std::cout << arr[i][j] << " ";
-
-            }
-            std::cout << std::endl;
-        }
-        if (f == false) {
-            std::cout << "Вы проиграли!";
-            t = false;
-        }
-        return;
+        moveSnake(head->x + 1, head->y);
+        print();
     }
 
 };
@@ -254,49 +239,42 @@ public:
 
 int main()
 {
-    
     setlocale(0, "rus");
+    int z;
+    while (true) {
+        std::cout << "Выберите скорость игры 1 - нормальная, 2 - быстрая, 3 - супербыстрая, 4-экстра" << std::endl;
+        std::cin >> z;
+        if (z == 1) {
+            z = 750;
+            break;
+        }
+        else if (z == 2) {
+            z = 500;
+            break;
+        }
+        else if (z == 3) {
+            z = 250;
+            break;
+        }
+        else if (z == 4) {
+            z = 0;
+            break;
+        }
+        else {
+            std::cout << "Такого варианта ответа не существует попробуйте заново" << std::endl;
+        }
+    }
     Snake snake;
     int arr[10][10];
     Sleep(1000);
     Node* newn = snake.head;
     system("cls");
-    for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 10; j++) {
-            if (i == 0 || i == 9 || j == 0 || j == 9) {
-                arr[i][j] = 3;
-            }
-            else {
-                arr[i][j] = 0;
-            }
-        }
-    }
-    while (newn != nullptr) {
-        newn->x = newn->x - 1;
-        if (arr[newn->x][newn->y] == 3) {
-        }
-        else {
-            arr[newn->x][newn->y] = 9;
-        }
-        newn = newn->next;
-    }
-    for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 10; j++) {
-            if (arr[i][j] == 0) {
-                std::cout << ' ' << " ";
-            }
-            else
-                std::cout << arr[i][j] << " ";
-
-        }
-        std::cout << std::endl;
-    }
+    snake.dvizjenie_up();
     while (t) {
         snake.dvizjenie();
-        if (snake.eda == false) {
-
-        }
+        Sleep(z);
     }
+    std::cout << "Вы проиграли!";
 }
 
 // Запуск программы: CTRL+F5 или меню "Отладка" > "Запуск без отладки"
